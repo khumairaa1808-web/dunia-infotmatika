@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#5b21b6">
+<title>Dunia Informatika - Game Edukasi</title>
+<style>
+:root{--purple:#6d28d9;--pink:#db2777;--ink:#211b35;--muted:#706b7e;--line:#e8e3f0;--bg:#f7f5fc}
+*{box-sizing:border-box}body{margin:0;padding:18px;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
+.wrap{max-width:760px;margin:auto;display:grid;gap:15px}
+.hero{padding:25px 21px;border-radius:23px;color:white;background:linear-gradient(130deg,#312e81,#6d28d9 58%,#db2777);box-shadow:0 10px 28px #6d28d922}
+.kicker{font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;opacity:.85}
+h1{font-size:clamp(27px,7vw,38px);margin:8px 0}.hero p{margin:0;max-width:480px;line-height:1.5;opacity:.92}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}.pill{background:#ffffff22;border-radius:30px;padding:6px 10px;font-size:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:16px;box-shadow:0 3px 12px #24134a08}
+.small{font-size:12px;color:var(--muted)}.stat{font-size:25px;font-weight:850;margin-top:3px}
+h2{font-size:20px;margin:0 0 5px}.muted{color:var(--muted);font-size:14px;line-height:1.5}
+label{font-size:13px;font-weight:750;display:block;margin:14px 0 7px}
+input{width:100%;padding:13px;border:1px solid #d8d1e5;border-radius:11px;font:inherit;background:#fff;color:var(--ink)}
+button{font:inherit;cursor:pointer}.btn{border:0;border-radius:12px;padding:13px 16px;font-weight:800}
+.primary{background:var(--purple);color:#fff}.secondary{background:#f2eff8;color:var(--ink);border:1px solid var(--line)}
+.full{width:100%;margin-top:12px}.hidden{display:none!important}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.level{background:#f8f6fc;border:1px solid var(--line);border-radius:13px;padding:12px 7px;text-align:left;color:var(--ink)}
+.level.active{border:2px solid #8b5cf6;background:#f1eafe}.level:disabled{opacity:.42;cursor:not-allowed}
+.level .emoji{font-size:21px}.level strong{display:block;font-size:13px;margin-top:4px}.level small{font-size:11px;color:var(--muted)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.track{height:9px;background:#eeeaf5;border-radius:20px;overflow:hidden;margin:12px 0}
+.fill{height:100%;background:linear-gradient(90deg,#8b5cf6,#ec4899);width:0;transition:width .25s}
+.question{font-size:19px;font-weight:800;line-height:1.4;margin:17px 0 12px}
+.choice{width:100%;display:block;text-align:left;padding:13px;margin:9px 0;border:1px solid var(--line);border-radius:12px;background:#faf9fd;color:var(--ink);font-size:14px;font-weight:650}
+.choice:disabled{opacity:1}.choice.correct{border:2px solid #16a34a;background:#eaf8ef}.choice.wrong{border:2px solid #dc2626;background:#fff0f0}
+.feedback{margin-top:12px;padding:12px;border-radius:12px;font-size:14px;line-height:1.5}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:5px}
+
+#leaderboardList li{padding:9px 10px;margin:7px 0;border-radius:10px;background:#f8f6fc;font-size:14px}
+#leaderboardList li:first-child{background:#fff5d9;font-weight:800}
+#leaderboardList .points{float:right;font-weight:800;color:#6d28d9}
+
+@media(max-width:420px){body{padding:12px}.hero{padding:21px 17px}.panel{padding:14px}.levels{gap:6px}.level{padding:10px 6px}.level strong{font-size:12px}.question{font-size:18px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="hero">
+ <div class="kicker">Game edukasi • Kelas XII</div>
+ <h1>🌐 Dunia Informatika</h1>
+ <p>Jelajahi dunia teknologi, pecahkan tantangan, dan jadilah master Informatika!</p>
+ <div class="pills"><span class="pill">🧠 Asah logika</span><span class="pill">💻 Belajar teknologi</span><span class="pill">🏆 Raih skor</span></div>
+</header>
+<div class="stats">
+ <section class="panel"><div class="small">👤 Pemain</div><div class="stat" id="playerDisplay" style="font-size:19px">Belum masuk</div></section>
+ <section class="panel"><div class="small">⭐ Total skor</div><div class="stat" id="scoreDisplay">0</div></section>
+</div>
+<section class="panel" id="welcome">
+ <h2>🚀 Siap memulai petualangan?</h2><p class="muted">Masukkan nama kamu sebelum memulai permainan.</p>
+ <label for="playerName">Nama pemain</label><input id="playerName" maxlength="24" placeholder="Contoh: Khumaira">
+ <button class="btn primary full" id="startBtn">Mulai Permainan →</button>
+</section>
+<section id="game" class="hidden" style="display:grid;gap:14px">
+ <section class="panel">
+  <div class="row"><strong>🗺️ Pilih Level</strong><button class="btn secondary" id="musicBtn" style="padding:9px 11px;font-size:12px">🔇 Musik OFF</button></div>
+  <div class="levels">
+   <button class="level active" data-level="0"><span class="emoji">💻</span><strong>Level 1</strong><small>Dasar Komputer</small></button>
+   <button class="level" data-level="1" disabled><span class="emoji">🌐</span><strong>Level 2</strong><small>Internet & Jaringan</small></button>
+   <button class="level" data-level="2" disabled><span class="emoji">🛡️</span><strong>Level 3</strong><small>Logika & Keamanan</small></button>
+  </div>
+ </section>
+ <section class="panel">
+  <div class="row"><strong id="levelTitle">Level 1: Dasar Komputer</strong><span class="small" id="questionCount">Soal 1/5</span></div>
+  <div class="track"><div class="fill" id="progress"></div></div>
+  <div class="row small"><span id="topic">Materi Informatika</span><span>+20 poin / benar</span></div>
+  <div class="question" id="question">Pertanyaan</div>
+  <div id="choices"></div>
+  <div id="feedback" class="feedback hidden" aria-live="polite"></div>
+  <button class="btn primary full hidden" id="nextBtn">Soal Berikutnya →</button>
+ </section>
+ <section class="panel row"><div><strong>🏆 Perolehan poin</strong><div class="small">Terus jawab dengan benar!</div></div><div class="stat" id="miniScore">0</div></section>
+</section>
+<section class="panel hidden" id="finish" style="text-align:center">
+ <div style="font-size:48px">🏆</div><h2>Hebat sekali!</h2><p class="muted" id="finishMessage">Kamu berhasil menyelesaikan permainan.</p>
+ <div style="background:#f5f2fa;border-radius:14px;padding:17px;margin:14px 0"><div class="small">Total skor kamu</div><div class="stat" style="font-size:38px" id="finalScore">0</div><strong id="rank">Master Informatika</strong></div>
+ <button class="btn primary full" id="restartBtn">🔄 Main Lagi</button>
+</section>
+
+<section class="panel" id="leaderboardPanel">
+ <div class="row"><div><h2>🏆 Papan Peringkat Kelas</h2><div class="muted">Skor terbaik pemain yang sudah menyelesaikan semua level.</div></div><button class="btn secondary" id="refreshBoard" style="padding:9px 11px;font-size:12px">↻ Perbarui</button></div>
+ <div id="boardStatus" class="small" style="margin-top:10px" aria-live="polite">Memuat papan peringkat...</div>
+ <ol id="leaderboardList" style="padding-left:23px;margin:10px 0 0"></ol>
+ <p class="small" style="margin:12px 0 0">Gunakan nama panggilan saja. Jangan masukkan nama lengkap atau informasi pribadi.</p>
+</section>
+
+<footer>DUNIA INFORMATIKA • Belajar sambil bermain 💜</footer>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const data=[
+{name:"Dasar Komputer",topic:"Perangkat dan sistem komputer",q:[
+["Apa fungsi utama CPU pada komputer?",["Menyimpan file permanen","Memproses instruksi dan data","Menampilkan gambar","Mencetak dokumen"],1,"CPU adalah pusat pemrosesan yang menjalankan instruksi komputer."],
+["Perangkat yang digunakan untuk memasukkan teks adalah ...",["Monitor","Speaker","Keyboard","Printer"],2,"Keyboard merupakan perangkat input untuk memasukkan teks."],
+["Manakah yang termasuk perangkat output?",["Mouse","Monitor","Scanner","Keyboard"],1,"Monitor menampilkan hasil pengolahan komputer kepada pengguna."],
+["Sistem operasi berfungsi untuk ...",["Mengatur sumber daya komputer","Menghapus semua data","Mencetak foto saja","Mempercepat internet saja"],0,"Sistem operasi mengelola perangkat keras dan perangkat lunak."],
+["Contoh media penyimpanan data adalah ...",["RAM","CPU","SSD","Mouse"],2,"SSD digunakan untuk menyimpan data secara permanen."]]},
+{name:"Internet & Jaringan",topic:"Internet dan komunikasi digital",q:[
+["Apa kepanjangan dari WWW?",["World Wide Web","World Web Window","Wide World Work","Web World Wire"],0,"WWW adalah World Wide Web, sistem halaman yang saling terhubung di internet."],
+["Perangkat yang menghubungkan beberapa jaringan adalah ...",["Keyboard","Router","Printer","Proyektor"],1,"Router meneruskan data antarjaringan."],
+["Apa fungsi browser?",["Mengedit video","Menjelajah halaman web","Menghapus virus otomatis","Membuat perangkat keras"],1,"Browser digunakan untuk membuka dan menjelajahi situs web."],
+["Jaringan komputer dalam area terbatas seperti sekolah disebut ...",["WAN","MAN","LAN","PAN"],2,"LAN adalah Local Area Network untuk wilayah terbatas."],
+["Alamat unik untuk mengenali perangkat dalam jaringan disebut ...",["IP Address","Username","Password","File Name"],0,"IP Address menjadi alamat identifikasi perangkat dalam jaringan."]]},
+{name:"Logika & Keamanan",topic:"Algoritma dan keamanan digital",q:[
+["Urutan langkah logis untuk menyelesaikan masalah disebut ...",["Jaringan","Algoritma","Browser","Database"],1,"Algoritma merupakan langkah-langkah terstruktur untuk menyelesaikan masalah."],
+["Jika password mudah ditebak, maka akun menjadi ...",["Lebih aman","Lebih cepat","Rentan dibobol","Tidak bisa dibuka"],2,"Password yang lemah meningkatkan risiko akses tidak sah."],
+["Apa yang dimaksud phishing?",["Teknik menipu untuk mencuri informasi","Membuat jaringan baru","Mengedit gambar","Menyimpan file"],0,"Phishing adalah penipuan untuk memperoleh data sensitif."],
+["Dalam pemrograman, perintah IF digunakan untuk ...",["Mengulang tanpa batas","Membuat keputusan berdasarkan kondisi","Mematikan komputer","Menyimpan gambar"],1,"IF menjalankan instruksi berdasarkan benar atau salahnya kondisi."],
+["Data yang telah diolah sehingga memiliki makna disebut ...",["Hardware","Program","Informasi","Folder"],2,"Informasi merupakan data yang telah diolah dan memiliki arti."]]}
+];
+let player="",score=0,unlocked=0,level=0,index=0,answered=false,audio=null,musicOn=false,musicTimer=null;
+
+const API="/.netlify/functions/leaderboard";
+async function loadBoard(){
+ const status=$("boardStatus"),list=$("leaderboardList");
+ status.textContent="Memuat papan peringkat...";list.innerHTML="";
+ try{
+  const res=await fetch(API,{cache:"no-store"});
+  if(!res.ok)throw new Error("Server belum siap");
+  const data=await res.json();
+  if(!data.entries||!data.entries.length){status.textContent="Belum ada skor. Jadilah pemain pertama!";return;}
+  status.textContent="Peringkat diperbarui.";
+  data.entries.slice(0,50).forEach((entry,i)=>{
+   const li=document.createElement("li");
+   const name=document.createElement("span");name.textContent=(i===0?"🥇 ":i===1?"🥈 ":i===2?"🥉 ":"")+entry.name;
+   const pts=document.createElement("span");pts.className="points";pts.textContent=entry.score+" poin";
+   li.append(name,pts);list.appendChild(li);
+  });
+ }catch(e){status.textContent="Papan peringkat belum aktif. Pastikan versi terbaru sudah dipublikasikan di Netlify.";}
+}
+async function submitScore(){
+ const status=$("boardStatus");
+ status.textContent="Mengirim skor ke papan peringkat...";
+ try{
+  const res=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:player,score})});
+  if(!res.ok)throw new Error("Gagal mengirim");
+  status.textContent="Skor berhasil dikirim!";
+  await loadBoard();
+ }catch(e){status.textContent="Skor belum dapat dikirim. Coba tekan Perbarui setelah situs versi terbaru aktif.";}
+}
+
+function update(){ $("scoreDisplay").textContent=score;$("miniScore").textContent=score;$("playerDisplay").textContent=player||"Belum masuk";}
+function updateLevels(){document.querySelectorAll(".level").forEach((b,i)=>{b.disabled=i>unlocked;b.classList.toggle("active",i===level);});}
+function render(){
+ const d=data[level],q=d.q[index];answered=false;
+ $("levelTitle").textContent=`Level ${level+1}: ${d.name}`;$("questionCount").textContent=`Soal ${index+1}/5`;
+ $("topic").textContent=d.topic;$("question").textContent=q[0];$("progress").style.width=(index/5*100)+"%";
+ $("feedback").classList.add("hidden");$("nextBtn").classList.add("hidden");
+ $("nextBtn").textContent=index===4?"Selesaikan Level ✓":"Soal Berikutnya →";
+ $("choices").innerHTML="";
+ q[1].forEach((choice,i)=>{const b=document.createElement("button");b.className="choice";b.textContent=String.fromCharCode(65+i)+". "+choice;b.addEventListener("click",()=>answer(i));$("choices").appendChild(b);});
+ updateLevels();
+}
+function answer(i){
+ if(answered)return;answered=true;const q=data[level].q[index],correct=i===q[2];if(correct)score+=20;update();
+ [...$("choices").children].forEach((b,j)=>{b.disabled=true;if(j===q[2])b.classList.add("correct");else if(j===i)b.classList.add("wrong");});
+ const f=$("feedback");f.classList.remove("hidden");f.style.background=correct?"#eaf8ef":"#fff0f0";
+ f.innerHTML="<strong>"+(correct?"✅ Benar! +20 poin":"❌ Belum tepat")+"</strong><br>"+q[3];$("nextBtn").classList.remove("hidden");
+}
+function next(){
+ if(!answered)return;
+ if(index<4){index++;render();return;}
+ $("progress").style.width="100%";unlocked=Math.max(unlocked,level+1);
+ if(level<2){level++;index=0;render();return;}
+ stopMusic();$("game").classList.add("hidden");$("finish").classList.remove("hidden");
+ $("finishMessage").textContent=`Selamat, ${player}! Kamu berhasil menyelesaikan 3 level Dunia Informatika.`;
+ $("finalScore").textContent=score+" / 300";
+ submitScore();$("rank").textContent=score>=260?"🥇 Ahli Informatika!":score>=180?"🥈 Hebat! Terus belajar!":"🥉 Pejuang Digital! Tetap semangat!";
+}
+function start(){
+ const n=$("playerName").value.trim();if(!n){$("playerName").focus();return;}
+ player=n;score=0;level=0;index=0;unlocked=0;update();
+ $("welcome").classList.add("hidden");$("finish").classList.add("hidden");$("game").classList.remove("hidden");render();
+}
+function stopMusic(){if(musicTimer)clearInterval(musicTimer);musicTimer=null;if(audio){audio.close();audio=null;}musicOn=false;$("musicBtn").textContent="🔇 Musik OFF";}
+function toggleMusic(){
+ if(musicOn){stopMusic();return;}
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC){$("musicBtn").textContent="Musik tidak didukung";return;}
+ audio=new AC();musicOn=true;$("musicBtn").textContent="🔊 Musik ON";
+ const notes=[261.63,329.63,392,329.63,293.66,349.23,440,349.23];let j=0;
+ const play=()=>{if(!audio||audio.state==="closed")return;const o=audio.createOscillator(),g=audio.createGain();o.type="sine";o.frequency.value=notes[j++%notes.length];g.gain.setValueAtTime(.0001,audio.currentTime);g.gain.exponentialRampToValueAtTime(.035,audio.currentTime+.04);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.27);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.28);};
+ play();musicTimer=setInterval(play,330);
+}
+$("startBtn").addEventListener("click",start);
+$("playerName").addEventListener("keydown",e=>{if(e.key==="Enter")start();});
+$("nextBtn").addEventListener("click",next);$("musicBtn").addEventListener("click",toggleMusic);
+document.querySelectorAll(".level").forEach(b=>b.addEventListener("click",()=>{const i=Number(b.dataset.level);if(i>unlocked)return;level=i;index=0;render();}));
+$("refreshBoard").addEventListener("click",loadBoard);
+$("restartBtn").addEventListener("click",()=>{stopMusic();$("finish").classList.add("hidden");$("welcome").classList.remove("hidden");$("playerName").value=player;});
+update();loadBoard();
+})();
+</script>
+</body>
+</html>
